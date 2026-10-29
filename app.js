@@ -215,6 +215,190 @@ function drawLineChart(selector, seriesList) {
   `;
 }
 
+// Draw performance chart with dynamic range scaling & rich SVG elements
+function drawPerformanceChart(selector, activities, metricKey) {
+  const svg = $(selector);
+  if (!svg) return;
+  const width = 700;
+  const height = 250;
+  const padding = 38;
+
+  const unitMap = {
+    distance: 'km',
+    load: 'AU',
+    pace: 'min/km',
+    speed: 'km/h',
+  };
+  const unit = unitMap[metricKey] || '';
+
+  if (!activities || activities.length === 0) {
+    svg.innerHTML = `
+      <text x="${width / 2}" y="${height / 2 - 8}" text-anchor="middle" fill="#78827b" font-size="14" font-weight="600">No workout records found for this period</text>
+      <text x="${width / 2}" y="${height / 2 + 15}" text-anchor="middle" fill="#9db8aa" font-size="12">Log runs on the Running page to track your performance curve</text>
+    `;
+    return;
+  }
+
+  // Group activities by date so multiple sessions on a date are aggregated
+  const mapByDate = new Map();
+  activities.forEach((act) => {
+    const d = act.date;
+    if (!mapByDate.has(d)) {
+      mapByDate.set(d, {
+        date: d,
+        distance: 0,
+        duration: 0,
+        load: 0,
+        types: [],
+      });
+    }
+    const entry = mapByDate.get(d);
+    entry.distance += (act.distance_km || 0);
+    entry.duration += (act.duration_minutes || 0);
+    entry.load += (act.training_load || 0);
+    if (act.workout_type && !entry.types.includes(act.workout_type)) {
+      entry.types.push(act.workout_type);
+    }
+  });
+
+  const series = Array.from(mapByDate.values())
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map((e) => {
+      let val = 0;
+      if (metricKey === 'distance') {
+        val = Math.round(e.distance * 100) / 100;
+      } else if (metricKey === 'load') {
+        val = Math.round(e.load);
+      } else if (metricKey === 'pace') {
+        val = e.distance > 0 ? Math.round((e.duration / e.distance) * 100) / 100 : 0;
+      } else if (metricKey === 'speed') {
+        val = e.duration > 0 ? Math.round((e.distance / (e.duration / 60)) * 100) / 100 : 0;
+      }
+      return {
+        date: e.date,
+        value: val,
+        workout: e.types.join(', ') || 'Run',
+      };
+    });
+
+  const values = series.map((s) => s.value);
+  let maxVal = Math.max(...values, 0);
+  let minVal = 0;
+  if (metricKey === 'pace' && values.length > 0 && Math.min(...values) > 0) {
+    minVal = Math.max(0, Math.floor(Math.min(...values) * 0.8));
+  }
+  if (maxVal <= minVal) {
+    maxVal = minVal + (metricKey === 'distance' ? 5 : metricKey === 'pace' ? 2 : 50);
+  }
+
+  // Headroom
+  const range = maxVal - minVal;
+  const ceilingVal = Math.ceil(maxVal + range * 0.18);
+  const baselineY = height - padding;
+  const count = series.length;
+
+  const xCoords = series.map((_, i) =>
+    count === 1 ? width / 2 : padding + (i * (width - padding * 2)) / Math.max(1, count - 1)
+  );
+  const yCoords = values.map((v) =>
+    baselineY - ((v - minVal) / Math.max(1, ceilingVal - minVal)) * (baselineY - padding)
+  );
+
+  const pathD = yCoords.map((y, i) => `${i === 0 ? 'M' : 'L'} ${xCoords[i]},${y}`).join(' ');
+  const areaD = count === 1
+    ? ''
+    : `${pathD} L ${xCoords[xCoords.length - 1]},${baselineY} L ${xCoords[0]},${baselineY} Z`;
+
+  svg.innerHTML = `
+    <defs>
+      <linearGradient id="perfGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#27724b" stop-opacity="0.25"/>
+        <stop offset="100%" stop-color="#27724b" stop-opacity="0.01"/>
+      </linearGradient>
+    </defs>
+
+    <!-- Grid lines -->
+    <line x1="${padding}" y1="${baselineY}" x2="${width - padding}" y2="${baselineY}" stroke="#e6ebe6" stroke-width="1"/>
+    <line x1="${padding}" y1="${(baselineY + padding) / 2}" x2="${width - padding}" y2="${(baselineY + padding) / 2}" stroke="#f0f3ef" stroke-dasharray="3,3"/>
+    <line x1="${padding}" y1="${padding}" x2="${width - padding}" y2="${padding}" stroke="#f0f3ef" stroke-dasharray="3,3"/>
+
+    <!-- Y-axis bounds -->
+    <text x="${padding - 8}" y="${padding + 4}" text-anchor="end" fill="#9db8aa" font-size="9" font-family="'DM Mono'">${ceilingVal}</text>
+    <text x="${padding - 8}" y="${baselineY + 3}" text-anchor="end" fill="#9db8aa" font-size="9" font-family="'DM Mono'">${minVal}</text>
+
+    <!-- Area Gradient -->
+    ${areaD ? `<path d="${areaD}" fill="url(#perfGrad)" />` : ''}
+
+    <!-- Line Path -->
+    <path d="${pathD}" fill="none" stroke="#27724b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Data Points & Labels -->
+    ${yCoords
+      .map(
+        (y, i) => `
+        <g class="chart-point">
+          <title>${series[i].date} - ${series[i].workout}: ${values[i]} ${unit}</title>
+          <line x1="${xCoords[i]}" y1="${y}" x2="${xCoords[i]}" y2="${baselineY}" stroke="#27724b" stroke-width="1" stroke-dasharray="2,2" opacity="0.35"/>
+          <circle cx="${xCoords[i]}" cy="${y}" r="5" fill="#ffffff" stroke="#27724b" stroke-width="2.5"/>
+          <text x="${xCoords[i]}" y="${y - 9}" text-anchor="middle" fill="#17231e" font-size="10" font-weight="700" font-family="'DM Mono'">${values[i]} ${unit}</text>
+          <text x="${xCoords[i]}" y="${height - 12}" text-anchor="middle" fill="#78827b" font-size="10" font-family="'DM Mono'">${series[i].date.slice(5)}</text>
+        </g>
+      `
+      )
+      .join('')}
+  `;
+}
+
+function renderPerformanceView() {
+  if (!latestAnalyticsData) return;
+  const running = latestAnalyticsData.running || {};
+  const metrics = running.metrics || {};
+  const activities = running.activities || [];
+
+  const metricLabels = {
+    distance: 'Distance Volume',
+    load: 'Training Load',
+    pace: 'Average Pace',
+    speed: 'Average Speed',
+  };
+  const activeLabel = metricLabels[performanceMetric] || 'Workout Performance';
+
+  const perfTitle = $('#perf-period-title');
+  if (perfTitle) {
+    perfTitle.textContent = `Last ${analyticsDays} Days: ${activeLabel} Trajectory`;
+  }
+
+  // Update summary chip
+  let summaryVal = '–';
+  if (performanceMetric === 'distance') {
+    summaryVal = `${metrics.distance_km || 0} km total`;
+  } else if (performanceMetric === 'load') {
+    summaryVal = `${Math.round(metrics.training_load || 0)} AU total`;
+  } else if (performanceMetric === 'pace') {
+    summaryVal = metrics.average_pace_min_per_km ? `${metrics.average_pace_min_per_km} min/km avg` : '–';
+  } else if (performanceMetric === 'speed') {
+    summaryVal = metrics.average_speed_kmh ? `${metrics.average_speed_kmh} km/h avg` : '–';
+  }
+  const summaryValEl = $('#perf-summary-val');
+  if (summaryValEl) summaryValEl.textContent = summaryVal;
+
+  // Update bottom stat boxes
+  const sSessions = $('#perf-stat-sessions');
+  const sDist = $('#perf-stat-distance');
+  const sPace = $('#perf-stat-pace');
+  const sLoad = $('#perf-stat-load');
+  const sSpeed = $('#perf-stat-speed');
+
+  if (sSessions) sSessions.textContent = metrics.count || 0;
+  if (sDist) sDist.textContent = `${metrics.distance_km || 0} km`;
+  if (sPace) sPace.textContent = metrics.average_pace_min_per_km ? `${metrics.average_pace_min_per_km} min/km` : '–';
+  if (sLoad) sLoad.textContent = `${Math.round(metrics.training_load || 0)} AU`;
+  if (sSpeed) sSpeed.textContent = metrics.average_speed_kmh ? `${metrics.average_speed_kmh} km/h` : '–';
+
+  // Render SVG chart
+  drawPerformanceChart('#performance-chart', activities, performanceMetric);
+}
+
 // 1. Dashboard Data Loader
 async function loadDashboard() {
   const d = await api('/api/dashboard/today');
@@ -807,6 +991,9 @@ async function loadAnalytics() {
 
     insightsEl.innerHTML = items.map((t) => `<div class="insight">${t}</div>`).join('');
   }
+
+  latestAnalyticsData = data;
+  renderPerformanceView();
 }
 
 // Master Boot Function
@@ -1097,6 +1284,16 @@ function setupEvents() {
       btn.classList.add('active');
       analyticsDays = +btn.dataset.days;
       await loadAnalytics();
+    });
+  });
+
+  // Performance Metric Switcher
+  $$('.perf-metric-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      $$('.perf-metric-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      performanceMetric = btn.dataset.metric;
+      renderPerformanceView();
     });
   });
 

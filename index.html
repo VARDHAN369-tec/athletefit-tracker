@@ -1,0 +1,1054 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AthleteFit | Running Performance & Nutrition System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="responsive.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#dashboard"><span class="brand-mark">A</span><span>AthleteFit<small>RUNNING PERFORMANCE</small></span></a>
+      <nav aria-label="Main navigation">
+        <a class="nav-link active" href="#dashboard" data-page="dashboard"><span>▦</span>Dashboard</a>
+        <a class="nav-link" href="#checkin" data-page="checkin"><span>☼</span>Morning check-in</a>
+        <a class="nav-link" href="#activity" data-page="activity"><span>↗</span>Running tracker</a>
+        <a class="nav-link" href="#nutrition" data-page="nutrition"><span>◒</span>Food & nutrition</a>
+        <a class="nav-link" href="#hydration" data-page="hydration"><span>◔</span>Hydration</a>
+        <a class="nav-link" href="#plan" data-page="plan"><span>✦</span>Today's plan</a>
+        <a class="nav-link" href="#analytics" data-page="analytics"><span>⌁</span>Analytics</a>
+        <a class="nav-link" href="#profile" data-page="profile"><span>👤</span>Health profile</a>
+      </nav>
+      <div class="sidebar-foot">
+        <span class="avatar" id="sidebar-avatar">RV</span>
+        <div>
+          <strong id="sidebar-name">Rohan Verma</strong>
+          <small id="sidebar-sport">Running · 10K Endurance</small>
+        </div>
+        <button id="logout-btn" title="Sign out" style="background:none;border:0;color:#f7b2aa;cursor:pointer;font-size:12px;margin-left:auto;padding:4px 6px;">⎋</button>
+        <button id="refresh-data" title="Refresh local data">↻</button>
+      </div>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <button class="menu-btn" aria-label="Open navigation">☰</button>
+        <div>
+          <p class="eyebrow" id="today-date">TODAY</p>
+          <h1 id="page-title">Good morning, Runner.</h1>
+        </div>
+        <div class="top-actions">
+          <span class="chip" id="db-status-badge">● MYSQL LOCALHOST</span>
+          <button class="profile-btn" id="top-profile-trigger" title="View Health Profile"><span class="avatar" id="top-avatar">RV</span><span id="top-name">Rohan</span></button>
+          <button class="outline-btn" id="top-logout-btn" style="padding:6px 12px;font-size:11px;" title="Logout">Log out</button>
+        </div>
+      </header>
+
+      <!-- 1. DASHBOARD PAGE -->
+      <section id="dashboard" class="page">
+        <div class="hero">
+          <div>
+            <p class="eyebrow accent">DAILY RUNNING BRIEF</p>
+            <h2 id="hero-heading">Train smart, recover completely.</h2>
+            <p id="hero-subtext">Readiness is calculated authoritative by the backend from your morning biomarkers.</p>
+          </div>
+          <a class="primary-btn" href="#checkin" data-go="checkin">Morning check-in <span>→</span></a>
+        </div>
+        <section class="metric-grid" aria-label="Today's metrics">
+          <article class="score-card">
+            <div>
+              <p>READINESS SCORE</p>
+              <strong id="readiness-number">–</strong><span>/100</span>
+            </div>
+            <div class="score-ring" id="readiness-ring"><b>CHECK-IN</b></div>
+            <small id="readiness-caption">Complete check-in to calculate readiness.</small>
+          </article>
+          <article class="metric-card">
+            <p>RECOVERY SCORE</p>
+            <strong id="recovery-number">–<span>%</span></strong>
+            <div class="meter"><i id="recovery-meter" style="width:0%"></i></div>
+            <small id="recovery-caption">Awaiting check-in</small>
+          </article>
+          <article class="metric-card">
+            <p>TRAINING LOAD</p>
+            <strong id="load-number">0</strong>
+            <div class="meter amber"><i id="load-meter" style="width:0%"></i></div>
+            <small id="load-caption">0 km · 0 min today</small>
+          </article>
+          <article class="metric-card">
+            <p>HYDRATION</p>
+            <strong id="water-number">0.0<span>L</span></strong>
+            <div class="meter blue"><i id="water-meter" style="width:0%"></i></div>
+            <small id="water-caption">Target: 2.5 L</small>
+          </article>
+        </section>
+        <div class="dashboard-grid">
+          <section class="panel plan-panel">
+            <div class="section-head">
+              <div><p class="eyebrow">TODAY'S WORKOUT FOCUS</p><h3 id="plan-headline">Complete check-in</h3></div>
+              <a href="#plan" data-go="plan">View full plan →</a>
+            </div>
+            <div class="focus-list" id="focus-list"></div>
+          </section>
+          <section class="panel nutrition-summary">
+            <div class="section-head">
+              <div><p class="eyebrow">MACRONUTRIENT PROGRESS</p><h3>Fuel targets</h3></div>
+              <a href="#nutrition" data-go="nutrition">Log food →</a>
+            </div>
+            <div id="macro-bars"></div>
+          </section>
+          <section class="panel recommendations">
+            <div class="section-head">
+              <div><p class="eyebrow">RULE-BASED GUIDANCE</p><h3>Deterministic coach notes</h3></div>
+              <span class="live-dot">LIVE ENGINE</span>
+            </div>
+            <div id="recommendation-list"></div>
+          </section>
+          <section class="panel trend-panel">
+            <div class="section-head">
+              <div><p class="eyebrow">7-DAY HISTORICAL TREND</p><h3>Readiness & Training Load</h3></div>
+              <span class="legend"><i></i> Readiness <i></i> Load</span>
+            </div>
+            <div class="chart-wrap"><svg id="trend-chart" viewBox="0 0 540 190" role="img" aria-label="Seven day trend chart"></svg></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- 2. CHECKIN PAGE -->
+      <section id="checkin" class="page">
+        <div class="page-intro">
+          <p class="eyebrow accent">DAILY READINESS CHECK-IN</p>
+          <h2>How is your body today?</h2>
+          <p>Your inputs are processed by deterministic formulas in FastAPI. The backend calculates your readiness and recovery scores and activates safety rules.</p>
+        </div>
+        <form id="checkin-form" class="form-layout panel">
+          <div class="form-section">
+            <h3>Sleep & recovery</h3>
+            <label>Sleep duration <output id="sleep-output">7.5 hrs</output><input name="sleepHours" type="range" min="3" max="14" step="0.5" value="7.5"></label>
+            <label>Sleep quality <output id="sleepquality-output">8 / 10</output><input name="sleepQuality" type="range" min="1" max="10" value="8"></label>
+            <label>Recovery feeling
+              <select name="recovery">
+                <option value="4">Fully recovered</option>
+                <option value="3" selected>Mostly recovered</option>
+                <option value="2">Partially recovered</option>
+                <option value="1">Poor recovery</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-section">
+            <h3>Mind & energy</h3>
+            <label>Energy level <output id="energy-output">8 / 10</output><input name="energy" type="range" min="1" max="10" value="8"></label>
+            <label>Motivation level <output id="motivation-output">7 / 10</output><input name="motivation" type="range" min="1" max="10" value="7"></label>
+            <label>Stress level <output id="stress-output">2 / 10</output><input name="stress" type="range" min="1" max="10" value="2"></label>
+            <label>Mood
+              <select name="mood">
+                <option value="5" selected>Energetic</option>
+                <option value="4">Active</option>
+                <option value="3">Normal</option>
+                <option value="2">Tired</option>
+                <option value="1">Low motivation</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-section">
+            <h3>Body signals & safety</h3>
+            <label>Muscle soreness <output id="soreness-output">3 / 10</output><input name="soreness" type="range" min="1" max="10" value="3"></label>
+            <label>Pain or injury reported?
+              <select name="pain">
+                <option value="0" selected>No pain reported</option>
+                <option value="1">Minor tightness / pain (level 1)</option>
+                <option value="2">Significant pain / possible injury (safety alert)</option>
+              </select>
+            </label>
+            <label>Subjective rest requirement
+              <select name="rest">
+                <option value="0" selected>No extra rest needed</option>
+                <option value="1">Slightly more rest</option>
+                <option value="2">Moderate rest needed</option>
+                <option value="3">Definitely need rest</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-footer">
+            <p>Deterministic calculations; not medical diagnosis. Reporting significant pain activates mandatory rest/recovery rules.</p>
+            <button class="primary-btn" type="submit">Save check-in to MySQL →</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- 3. RUNNING ACTIVITY TRACKER PAGE -->
+      <section id="activity" class="page">
+        <div class="page-intro">
+          <p class="eyebrow accent">RUNNING WORKOUT TRACKER</p>
+          <h2>Record completed running session.</h2>
+          <p>Training load is calculated as Duration (min) × RPE. Pace and speed are automatically computed by the backend.</p>
+        </div>
+        <div class="two-col">
+          <form id="activity-form" class="panel compact-form">
+            <h3>Log running session</h3>
+            <label>Workout type
+              <select name="type">
+                <option value="easy run" selected>Easy aerobic run</option>
+                <option value="long run">Aerobic long run</option>
+                <option value="tempo run">Controlled tempo run</option>
+                <option value="interval run">VO2 max interval run</option>
+                <option value="recovery run">Active recovery run</option>
+                <option value="hill run">Hill repeat session</option>
+                <option value="speed session">Speed / sprint session</option>
+                <option value="time trial">Time trial benchmark</option>
+                <option value="race">Race</option>
+                <option value="rest/recovery">Rest and mobility</option>
+              </select>
+            </label>
+            <div class="input-row">
+              <label>Duration (minutes)<input name="duration" type="number" min="1" max="1440" value="45" required></label>
+              <label>RPE (1–10 exertion)<input name="rpe" type="number" min="1" max="10" value="5" required></label>
+            </div>
+            <div class="input-row">
+              <label>Distance (km)<input name="distance" type="number" min="0" step="0.05" placeholder="e.g. 7.5"></label>
+              <label>Calories burned<input name="calories" type="number" min="0" placeholder="Optional"></label>
+            </div>
+            <label>Session notes<textarea name="notes" rows="3" placeholder="Target pace, splits, running surface, weather"></textarea></label>
+            <button class="primary-btn" type="submit">Save running session →</button>
+          </form>
+          <section class="panel">
+            <div class="section-head">
+              <div><p class="eyebrow">TODAY'S RUNNING LOG</p><h3>Completed sessions</h3></div>
+              <strong id="activity-total">0 AU</strong>
+            </div>
+            <div id="activity-list" class="record-list"></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- 4. FOOD & NUTRITION PAGE -->
+      <section id="nutrition" class="page">
+        <div class="page-intro">
+          <p class="eyebrow accent">PREDEFINED NUTRITION DATABASE</p>
+          <h2>Fuel the session with verified nutrition.</h2>
+          <p>Select verified foods or complete running meal templates from the local database. Macro and micronutrients are calculated strictly by the backend.</p>
+        </div>
+        <div class="two-col">
+          <div class="panel">
+            <div style="display:flex;gap:10px;margin-bottom:15px;">
+              <button id="tab-food-btn" class="outline-btn" style="background:#e7f3e8;border-color:var(--green)">Single food</button>
+              <button id="tab-template-btn" class="outline-btn">Predefined meal template</button>
+            </div>
+
+            <!-- Single Food Form -->
+            <form id="meal-form" class="compact-form">
+              <h3>Log single verified food</h3>
+              <label>Meal
+                <select name="mealType">
+                  <option>Breakfast</option>
+                  <option>Pre-workout</option>
+                  <option>Post-workout</option>
+                  <option>Lunch</option>
+                  <option>Evening snack</option>
+                  <option>Dinner</option>
+                </select>
+              </label>
+              <label>Search predefined food<input id="food-search" type="search" placeholder="Type oats, banana, curd, chicken, dal..." autocomplete="off"></label>
+              <label>Verified food choice<select id="food-choice" name="foodId" required><option value="">Loading verified foods…</option></select></label>
+              <label>Servings (multiplier)<input name="servings" type="number" min="0.25" max="20" step="0.25" value="1" required></label>
+              <p class="form-hint" id="food-detail">Select a food to inspect serving size and complete nutrient breakdown.</p>
+              <button class="primary-btn" type="submit">Add food to log →</button>
+            </form>
+
+            <!-- Template Log Form (Hidden by default) -->
+            <form id="template-log-form" class="compact-form" style="display:none;">
+              <h3>Log predefined meal template</h3>
+              <label>Select running meal template
+                <select id="template-choice" name="templateId"><option value="">Loading templates…</option></select>
+              </label>
+              <p class="form-hint" id="template-detail">Select a meal template to see included items and macronutrient sum.</p>
+              <button class="primary-btn" type="submit">Log meal template →</button>
+            </form>
+          </div>
+
+          <section class="panel">
+            <div class="section-head">
+              <div><p class="eyebrow">TODAY'S FUEL STATUS</p><h3>Meals & micronutrients</h3></div>
+              <strong id="calorie-total">0 kcal</strong>
+            </div>
+            <div id="meal-list" class="record-list" style="margin-bottom:20px;"></div>
+            <div class="section-head" style="margin-top:20px;">
+              <div><p class="eyebrow">KEY MICRONUTRIENTS</p><h3>Minerals & Vitamins</h3></div>
+            </div>
+            <div id="micronutrient-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;font-size:11px;"></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- 5. HYDRATION PAGE -->
+      <section id="hydration" class="page">
+        <div class="page-intro">
+          <p class="eyebrow accent">HYDRATION MANAGEMENT</p>
+          <h2>Fluid replenishment for runners.</h2>
+          <p>Your target is calculated based on body weight, running duration, and RPE intensity.</p>
+        </div>
+        <div class="hydration-page panel">
+          <div class="water-display">
+            <span>CONSUMED TODAY</span>
+            <strong id="hydration-big">0.0<em>L</em></strong>
+            <div class="water-tube"><i id="water-tube-fill" style="height:0%"></i></div>
+            <b id="water-target-label">of 2.5 L target</b>
+          </div>
+          <div class="hydration-actions">
+            <h3>Log water consumption</h3>
+            <p id="hydration-advice">Baseline hydration requirement calculated by the backend.</p>
+            <div class="quick-water">
+              <button data-water="250">+ 250 ml</button>
+              <button data-water="500">+ 500 ml</button>
+              <button data-water="750">+ 750 ml</button>
+              <button data-water="1000">+ 1000 ml</button>
+            </div>
+            <form id="custom-water">
+              <label>Custom intake (ml)<input name="amount" type="number" min="1" max="5000" placeholder="e.g. 350"></label>
+              <button type="submit" class="outline-btn">Add water</button>
+            </form>
+            <hr>
+            <div class="hydration-details">
+              <span><b id="hydration-remaining">2.5 L</b> remaining</span>
+              <span><b id="hydration-percentage">0%</b> completed</span>
+              <span><b id="hydration-status">Awaiting log</b> status</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. TODAY'S PLAN PAGE -->
+      <section id="plan" class="page">
+        <div class="page-intro" style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:15px;">
+          <div>
+            <p class="eyebrow accent">AUTOMATIC DAILY SCHEDULE ENGINE</p>
+            <h2 id="plan-title">Personalized Running & Nutrition Schedule</h2>
+            <p id="plan-subtitle">Generated deterministically from your morning readiness, running goal, and verified food database.</p>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <button id="btn-generate-plan" class="primary-btn" title="Generate today's complete daily schedule">Generate Today's Schedule <span>✦</span></button>
+            <button id="btn-regenerate-plan" class="outline-btn" style="background:#fff;" title="Regenerate remaining events while preserving completed">Regenerate Remaining <span>↻</span></button>
+          </div>
+        </div>
+
+        <!-- Plan Meta & Status Bar -->
+        <div class="panel" style="margin-bottom:16px;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+          <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
+            <span class="chip">PLAN STATUS: <b id="plan-status-badge">GENERATED</b></span>
+            <span class="chip">DATE: <b id="plan-date-badge">TODAY</b></span>
+            <span class="chip">READINESS: <b id="plan-readiness-badge">– / 100</b></span>
+          </div>
+          <div style="font-size:11px;color:var(--muted);">
+            <span id="plan-timestamp">Authoritative MySQL Engine · Localhost</span>
+          </div>
+        </div>
+
+        <!-- Warning / Caution Box -->
+        <div id="plan-warning-box" class="panel" style="display:none;background:#fdf6f5;border-color:#f5d0cc;margin-bottom:16px;padding:14px 20px;">
+          <strong style="color:var(--red);display:flex;align-items:center;gap:8px;font-size:12px;">
+            <span>⚠</span> <span id="plan-warning-text">Safety or Dietary Warning</span>
+          </strong>
+        </div>
+
+        <!-- Planned vs Actual Progress Matrix -->
+        <div class="section-head" style="margin-top:20px;margin-bottom:12px;">
+          <div>
+            <p class="eyebrow">DAILY TARGETS VS ACTUAL INTAKE</p>
+            <h3>Planned vs Actual Progress</h3>
+          </div>
+          <span style="font-size:11px;color:var(--muted);">Target · Planned · Consumed</span>
+        </div>
+        <div id="plan-progress-grid" class="metric-grid" style="grid-template-columns:repeat(auto-fit, minmax(170px, 1fr));gap:12px;margin-bottom:24px;"></div>
+
+        <!-- Schedule Timetable Section -->
+        <div class="section-head" style="margin-top:24px;margin-bottom:12px;">
+          <div>
+            <p class="eyebrow">CHRONOLOGICAL DAILY TIMETABLE</p>
+            <h3>Today's Scheduled Itinerary</h3>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;" id="plan-filter-bar">
+            <button class="outline-btn filter-btn active" data-filter="all">All Events</button>
+            <button class="outline-btn filter-btn" data-filter="workout">Workouts</button>
+            <button class="outline-btn filter-btn" data-filter="meal">Meals</button>
+            <button class="outline-btn filter-btn" data-filter="hydration">Hydration</button>
+            <button class="outline-btn filter-btn" data-filter="recovery">Recovery</button>
+          </div>
+        </div>
+
+        <!-- Timeline Events List -->
+        <div id="schedule-timeline" style="display:grid;gap:14px;margin-bottom:30px;">
+          <!-- Dynamically populated timetable cards -->
+        </div>
+
+        <!-- Legacy Cards Container (Hidden fallback) -->
+        <div id="full-plan" class="plan-grid" style="margin-top:20px;display:none;"></div>
+      </section>
+
+      <!-- 7. ANALYTICS PAGE -->
+      <section id="analytics" class="page">
+        <div class="page-intro">
+          <p class="eyebrow accent">HISTORICAL ANALYTICS</p>
+          <h2>Real historical trends from MySQL.</h2>
+          <p>Historical trends are computed strictly from stored database records. No data is fabricated.</p>
+        </div>
+        <div style="display:flex;gap:10px;margin-bottom:18px;">
+          <button class="outline-btn period-btn active" data-days="7">7 Days</button>
+          <button class="outline-btn period-btn" data-days="14">14 Days</button>
+          <button class="outline-btn period-btn" data-days="30">30 Days</button>
+        </div>
+        <div class="analytics-grid">
+          <section class="panel">
+            <div class="section-head">
+              <div><p class="eyebrow">READINESS & RECOVERY</p><h3 id="analytics-period-title">Last 7 Days Trend</h3></div>
+              <span class="chip">AVERAGE READINESS <b id="readiness-average">–</b></span>
+            </div>
+            <div class="chart-wrap tall"><svg id="analytics-chart" viewBox="0 0 700 250"></svg></div>
+          </section>
+          <section class="panel insight-panel">
+            <p class="eyebrow">DATABASE SIGNALS</p>
+            <h3>Explainable insights</h3>
+            <div id="analytics-insights"></div>
+          </section>
+        </div>
+
+        <!-- Performance Graph Panel -->
+        <div class="analytics-perf-panel" style="margin-top: 18px;">
+          <section class="panel">
+            <div class="section-head" style="flex-wrap: wrap; gap: 12px; align-items: center;">
+              <div>
+                <p class="eyebrow">RUNNING PERFORMANCE GRAPH</p>
+                <h3 id="perf-period-title">Workout Performance & Volume Trend</h3>
+              </div>
+              <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                <div class="perf-metric-toggle" style="display: flex; gap: 6px; flex-wrap: wrap;">
+                  <button class="outline-btn perf-metric-btn active" data-metric="distance">Distance (km)</button>
+                  <button class="outline-btn perf-metric-btn" data-metric="load">Training Load (AU)</button>
+                  <button class="outline-btn perf-metric-btn" data-metric="pace">Pace (min/km)</button>
+                  <button class="outline-btn perf-metric-btn" data-metric="speed">Speed (km/h)</button>
+                </div>
+                <span class="chip" id="perf-summary-chip">ACTIVE METRIC: <b id="perf-summary-val">–</b></span>
+              </div>
+            </div>
+            <div class="chart-wrap tall"><svg id="performance-chart" viewBox="0 0 700 250" role="img" aria-label="Running performance trend chart"></svg></div>
+            <div class="perf-stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 14px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line);">
+              <div class="perf-stat-box">
+                <small style="color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: 1px; display: block;">RUNNING SESSIONS</small>
+                <strong id="perf-stat-sessions" style="font-family: 'DM Mono'; font-size: 20px; color: var(--ink);">-</strong>
+              </div>
+              <div class="perf-stat-box">
+                <small style="color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: 1px; display: block;">TOTAL VOLUME</small>
+                <strong id="perf-stat-distance" style="font-family: 'DM Mono'; font-size: 20px; color: var(--green);">- km</strong>
+              </div>
+              <div class="perf-stat-box">
+                <small style="color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: 1px; display: block;">AVERAGE PACE</small>
+                <strong id="perf-stat-pace" style="font-family: 'DM Mono'; font-size: 20px; color: var(--ink);">-</strong>
+              </div>
+              <div class="perf-stat-box">
+                <small style="color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: 1px; display: block;">CUMULATIVE LOAD</small>
+                <strong id="perf-stat-load" style="font-family: 'DM Mono'; font-size: 20px; color: var(--ink);">- AU</strong>
+              </div>
+              <div class="perf-stat-box">
+                <small style="color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: 1px; display: block;">AVERAGE SPEED</small>
+                <strong id="perf-stat-speed" style="font-family: 'DM Mono'; font-size: 20px; color: var(--ink);">- km/h</strong>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- 8. LOGIN PAGE -->
+      <section id="login" class="page">
+        <div class="auth-container">
+          <div class="auth-brand">
+            <span class="brand-mark">A</span>
+            <h2>Welcome to AthleteFit</h2>
+            <p>Running Performance & Health Tracking Platform</p>
+          </div>
+          <div id="login-error" class="auth-error-box"></div>
+          <form id="login-form" class="auth-form">
+            <div>
+              <label for="login-email">Registered Email Address</label>
+              <input id="login-email" name="email" type="email" placeholder="runner@athletefit.local" autocomplete="username" required>
+            </div>
+            <div>
+              <label for="login-password">Password</label>
+              <input id="login-password" name="password" type="password" placeholder="••••••••" autocomplete="current-password" required>
+            </div>
+            <button class="primary-btn" type="submit" style="width:100%;margin-top:8px;">Sign In to AthleteFit →</button>
+          </form>
+          <div class="auth-toggle-link">
+            Don't have an athlete account? <a href="#register" id="link-to-register">Register as New Athlete</a>
+          </div>
+          <div style="margin-top:16px;padding-top:14px;border-top:1px solid #edf0ec;text-align:center;">
+            <button id="quick-demo-login-btn" class="outline-btn" style="width:100%;font-size:11px;">⚡ Quick Demo Login (Rohan Verma)</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. REGISTRATION PAGE -->
+      <section id="register" class="page">
+        <div class="auth-container" style="max-width:500px;">
+          <div class="auth-brand">
+            <span class="brand-mark">A</span>
+            <h2>Create Athlete Account</h2>
+            <p>Join the confidential performance and nutrition network</p>
+          </div>
+          <div id="register-error" class="auth-error-box"></div>
+          <form id="register-form" class="auth-form">
+            <div>
+              <label for="reg-name">Full Name</label>
+              <input id="reg-name" name="name" type="text" placeholder="e.g. Rohan Verma" autocomplete="name" required minlength="2">
+            </div>
+            <div>
+              <label for="reg-email">Email Address</label>
+              <input id="reg-email" name="email" type="email" placeholder="runner@athletefit.local" autocomplete="email" required>
+            </div>
+            <div class="input-row">
+              <div>
+                <label for="reg-password">Password</label>
+                <input id="reg-password" name="password" type="password" placeholder="Min. 6 chars" autocomplete="new-password" required minlength="6">
+              </div>
+              <div>
+                <label for="reg-confirm-password">Confirm Password</label>
+                <input id="reg-confirm-password" name="confirm_password" type="password" placeholder="Repeat password" autocomplete="new-password" required minlength="6">
+              </div>
+            </div>
+            <div style="margin-top:6px;display:grid;gap:8px;">
+              <label class="checkbox-label">
+                <input type="checkbox" name="terms_accepted" id="reg-terms" required checked>
+                <span>I accept the <strong style="color:var(--green);">Terms of Service</strong> for athletic tracking and calculated guidance.</span>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" name="privacy_accepted" id="reg-privacy" required checked>
+                <span>I acknowledge the <strong style="color:var(--green);">Privacy Policy</strong> and consent to confidential health data processing.</span>
+              </label>
+            </div>
+            <button class="primary-btn" type="submit" style="width:100%;margin-top:8px;">Create Account & Proceed to Health Setup →</button>
+          </form>
+          <div class="auth-toggle-link">
+            Already have an account? <a href="#login" id="link-to-login">Sign In</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10. HEALTH INFORMATION SETUP WIZARD -->
+      <section id="setup" class="page">
+        <div class="page-intro" style="max-width:860px;margin:0 auto 20px;">
+          <p class="eyebrow accent">ONBOARDING & CONFIDENTIAL HEALTH PROFILE</p>
+          <h2>Confidential Athlete Health Setup</h2>
+          <p>Personalize your deterministic recovery formulas, nutrition fuel targets, and exercise safety safeguards. Sensitive health data is encrypted and accessible only to your authenticated session.</p>
+        </div>
+
+        <div class="panel" style="max-width:860px;margin:0 auto;">
+          <!-- Progress indicator -->
+          <div class="wizard-progress" id="wizard-progress-bar">
+            <div class="wizard-step-indicator active" data-step="1">
+              <span class="wizard-step-badge">1</span> Basic Athlete Info
+            </div>
+            <div class="wizard-step-indicator" data-step="2">
+              <span class="wizard-step-badge">2</span> Body Composition
+            </div>
+            <div class="wizard-step-indicator" data-step="3">
+              <span class="wizard-step-badge">3</span> Medical & Safety
+            </div>
+            <div class="wizard-step-indicator" data-step="4">
+              <span class="wizard-step-badge">4</span> Sleep Baseline
+            </div>
+            <div class="wizard-step-indicator" data-step="5">
+              <span class="wizard-step-badge">5</span> Goals & Nutrition
+            </div>
+            <div class="wizard-step-indicator" data-step="6">
+              <span class="wizard-step-badge">6</span> Consent & Review
+            </div>
+          </div>
+
+          <div id="setup-error" class="auth-error-box"></div>
+
+          <form id="health-setup-form">
+            <!-- Step 1: Basic Athlete Information -->
+            <div class="wizard-pane active" id="wizard-pane-1">
+              <h3 style="margin-top:0;">Section A: Basic Athlete Information</h3>
+              <p style="color:var(--muted);font-size:12px;margin-bottom:18px;">Core biological indicators used to calibrate BMR, running hydration needs, and workload capacity.</p>
+              <div class="input-row">
+                <label>Date of Birth
+                  <input type="date" name="date_of_birth" id="setup-dob">
+                </label>
+                <label>Age (years)
+                  <input type="number" name="age" id="setup-age" min="12" max="100" placeholder="e.g. 26">
+                </label>
+              </div>
+              <div class="input-row">
+                <label>Gender
+                  <select name="gender" id="setup-gender">
+                    <option value="">Prefer not to say</option>
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                    <option value="other">Non-binary / Other</option>
+                  </select>
+                </label>
+                <label>Sport
+                  <input type="text" name="sport" value="Running" readonly style="background:#f4f6f4;">
+                </label>
+              </div>
+              <div class="input-row">
+                <label>Height (cm) <small style="color:var(--muted);">(used for BMI & BMR)</small>
+                  <input type="number" name="height_cm" id="setup-height" step="0.5" min="100" max="250" placeholder="e.g. 175.0" required>
+                </label>
+                <label>Current Body Weight (kg) <small style="color:var(--muted);">(required)</small>
+                  <input type="number" name="weight_kg" id="setup-weight" step="0.1" min="30" max="250" placeholder="e.g. 68.5" required>
+                </label>
+              </div>
+              <div class="input-row">
+                <label>Primary Athletic Event
+                  <select name="running_event" id="setup-event">
+                    <option value="5K">5K Road / Track</option>
+                    <option value="10K" selected>10K Endurance</option>
+                    <option value="Half Marathon">Half Marathon (21.1 km)</option>
+                    <option value="Marathon">Full Marathon (42.2 km)</option>
+                    <option value="Ultra Marathon">Ultra Marathon</option>
+                    <option value="Trail Running">Trail Running</option>
+                    <option value="General Fitness">General Aerobic Fitness</option>
+                  </select>
+                </label>
+                <label>Training Experience
+                  <select name="training_experience" id="setup-experience">
+                    <option value="beginner">Beginner (&lt; 1 year running)</option>
+                    <option value="intermediate" selected>Intermediate (1–3 years)</option>
+                    <option value="advanced">Advanced (3–5 years)</option>
+                    <option value="elite">Elite / National level</option>
+                  </select>
+                </label>
+              </div>
+              <div class="input-row">
+                <label>Training Level / Routine
+                  <select name="training_level" id="setup-level">
+                    <option value="recreational">Recreational runner (2–3 runs/wk)</option>
+                    <option value="competitive" selected>Competitive amateur (4–5 runs/wk)</option>
+                    <option value="performance">High performance (6+ runs/wk)</option>
+                  </select>
+                </label>
+                <label>Playing Position / Role
+                  <input type="text" name="playing_position" placeholder="e.g. Distance Specialist, Club Runner">
+                </label>
+              </div>
+            </div>
+
+            <!-- Step 2: Body Composition -->
+            <div class="wizard-pane" id="wizard-pane-2">
+              <h3 style="margin-top:0;">Section B: Body Composition (Optional)</h3>
+              <p style="color:var(--muted);font-size:12px;margin-bottom:18px;">Optional clinical metrics to refine metabolic targets. Calculated BMI will be clearly identified as an estimate based on height and weight.</p>
+              <div class="input-row">
+                <label>Body Fat Percentage (%) <small style="color:var(--muted);">(Optional DEXA/Caliper)</small>
+                  <input type="number" name="body_fat_percentage" step="0.1" min="3" max="50" placeholder="e.g. 15.5">
+                </label>
+                <label>Lean Body Mass (kg) <small style="color:var(--muted);">(Optional)</small>
+                  <input type="number" name="lean_body_mass_kg" step="0.1" min="20" max="150" placeholder="e.g. 55.0">
+                </label>
+              </div>
+              <div class="input-row">
+                <label>Waist Circumference (cm) <small style="color:var(--muted);">(Optional)</small>
+                  <input type="number" name="waist_circumference_cm" step="0.5" min="40" max="200" placeholder="e.g. 78.0">
+                </label>
+                <label>Other Body Measurements <small style="color:var(--muted);">(Chest, Hips, Thighs)</small>
+                  <input type="text" name="other_measurements" placeholder="e.g. Chest 96cm, Thigh 54cm">
+                </label>
+              </div>
+              <div style="background:#f5f8f5;border:1px solid #e1ebe1;padding:12px;border-radius:8px;margin-top:14px;font-size:11px;color:#49564e;">
+                ℹ <strong>Estimate Note:</strong> BMI is automatically estimated using standard WHO formulas (Weight / Height²). True body composition requires certified clinical assessment.
+              </div>
+            </div>
+
+            <!-- Step 3: Medical and Health Information -->
+            <div class="wizard-pane" id="wizard-pane-3">
+              <h3 style="margin-top:0;">Section C: Medical & Safety Information</h3>
+              <p style="color:var(--muted);font-size:12px;margin-bottom:18px;">Used strictly to activate workout safety safeguards and prevent high-impact sessions during pain or recovery. Optional fields may be left blank.</p>
+              <label>Existing Injuries Affecting Training
+                <input type="text" name="existing_injuries" placeholder="e.g. Right patellar tendinitis, mild plantar fasciitis">
+              </label>
+              <div class="input-row">
+                <label>Affected Body Area
+                  <input type="text" name="injury_affected_area" placeholder="e.g. Right knee, Left achilles, Lower back">
+                </label>
+                <label>Current Injury Status
+                  <select name="injury_status">
+                    <option value="">No current injury</option>
+                    <option value="active">Active (requiring modified workouts)</option>
+                    <option value="recovering">Recovering (gradual return to run)</option>
+                    <option value="resolved">Resolved / History only</option>
+                  </select>
+                </label>
+              </div>
+              <div class="input-row">
+                <label>Approximate Date of Injury
+                  <input type="date" name="injury_date">
+                </label>
+                <label class="checkbox-label" style="margin-top:30px;">
+                  <input type="checkbox" name="has_activity_restrictions" id="setup-has-restrictions">
+                  <span>Advised by doctor/physio to restrict high impact activities</span>
+                </label>
+              </div>
+              <label>Exercise Restrictions Advised by Healthcare Professional
+                <textarea name="exercise_restrictions" rows="2" placeholder="e.g. Avoid hill sprints, keep heart rate under 160 bpm, maximum 30 min running"></textarea>
+              </label>
+              <label>Current Physical Limitations or Pain
+                <input type="text" name="current_pain_limitations" placeholder="e.g. Stiff hamstring in morning, mild ankle tightness">
+              </label>
+              <div class="input-row">
+                <label>Relevant Medical Conditions <small style="color:var(--muted);">(Optional, e.g. Asthma)</small>
+                  <input type="text" name="medical_conditions" placeholder="e.g. Exercise-induced asthma, none">
+                </label>
+                <label>Medications Relevant to Exercise <small style="color:var(--muted);">(Optional)</small>
+                  <input type="text" name="medications" placeholder="e.g. Inhaler pre-workout, none">
+                </label>
+              </div>
+              <label>Emergency Contact Information <small style="color:var(--muted);">(Optional)</small>
+                <input type="text" name="emergency_contact" placeholder="e.g. Dr. Sharma (Physio) - 9876543210 or Family member">
+              </label>
+            </div>
+
+            <!-- Step 4: Sleep and Recovery Baseline -->
+            <div class="wizard-pane" id="wizard-pane-4">
+              <h3 style="margin-top:0;">Section D: Sleep & Recovery Baseline</h3>
+              <p style="color:var(--muted);font-size:12px;margin-bottom:18px;">Establishes your personal historical baseline. Daily morning check-ins will be calibrated against these normal ranges.</p>
+              <div class="input-row">
+                <label>Typical Sleep Duration (hours)
+                  <input type="number" name="baseline_sleep_hours" step="0.5" min="3" max="14" value="7.5" required>
+                </label>
+                <label>Typical Sleep Quality (1–10)
+                  <input type="number" name="baseline_sleep_quality" min="1" max="10" value="8" required>
+                </label>
+              </div>
+              <div class="input-row">
+                <label>Typical Recovery Level
+                  <select name="baseline_recovery_level">
+                    <option value="4">Fully recovered normally</option>
+                    <option value="3" selected>Mostly recovered normally</option>
+                    <option value="2">Partially recovered normally</option>
+                    <option value="1">Chronic poor recovery</option>
+                  </select>
+                </label>
+                <label>Typical Fatigue Level (1–10, 1=None, 10=Exhausted)
+                  <input type="number" name="baseline_fatigue_level" min="1" max="10" value="3" required>
+                </label>
+              </div>
+              <div class="input-row">
+                <label>Typical Muscle Soreness (1–10)
+                  <input type="number" name="baseline_muscle_soreness" min="1" max="10" value="2" required>
+                </label>
+                <label>Typical Daily Life Stress (1–10)
+                  <input type="number" name="baseline_stress_level" min="1" max="10" value="3" required>
+                </label>
+              </div>
+            </div>
+
+            <!-- Step 5: Fitness Goals & Dietary Preferences -->
+            <div class="wizard-pane" id="wizard-pane-5">
+              <h3 style="margin-top:0;">Section E: Fitness Goals & Dietary Preferences</h3>
+              <p style="color:var(--muted);font-size:12px;margin-bottom:12px;">Select all training targets that apply. We never prescribe aggressive weight-loss or extreme caloric restrictions.</p>
+              
+              <div class="goals-grid">
+                <label class="goal-checkbox-card selected">
+                  <input type="checkbox" name="fitness_goals[]" value="improve_endurance" checked>
+                  <div><b>Improve Endurance</b><small>Build aerobic capacity for longer runs</small></div>
+                </label>
+                <label class="goal-checkbox-card">
+                  <input type="checkbox" name="fitness_goals[]" value="improve_speed">
+                  <div><b>Improve Speed & Cadence</b><small>Increase threshold & VO2 max pace</small></div>
+                </label>
+                <label class="goal-checkbox-card">
+                  <input type="checkbox" name="fitness_goals[]" value="increase_strength">
+                  <div><b>Increase Running Strength</b><small>Leg power and injury resilience</small></div>
+                </label>
+                <label class="goal-checkbox-card">
+                  <input type="checkbox" name="fitness_goals[]" value="improve_recovery">
+                  <div><b>Improve Recovery</b><small>Optimize sleep & nutrition replenishment</small></div>
+                </label>
+                <label class="goal-checkbox-card">
+                  <input type="checkbox" name="fitness_goals[]" value="maintain_weight">
+                  <div><b>Maintain Body Weight</b><small>Balance energy intake with output</small></div>
+                </label>
+                <label class="goal-checkbox-card">
+                  <input type="checkbox" name="fitness_goals[]" value="gain_muscle">
+                  <div><b>Gain Lean Muscle</b><small>Hypertrophy & power support</small></div>
+                </label>
+                <label class="goal-checkbox-card">
+                  <input type="checkbox" name="fitness_goals[]" value="reduce_body_fat">
+                  <div><b>Reduce Body Fat (Healthy)</b><small>Gradual sustainable recomposition</small></div>
+                </label>
+                <label class="goal-checkbox-card">
+                  <input type="checkbox" name="fitness_goals[]" value="competition_performance">
+                  <div><b>Competition Performance</b><small>Pacing, race taper & peaking</small></div>
+                </label>
+              </div>
+
+              <label style="margin-top:14px;">Goal Target & Notes
+                <input type="text" name="fitness_goal_details" placeholder="e.g. Complete Delhi Half Marathon in under 1 hour 45 minutes">
+              </label>
+
+              <hr style="border:0;border-top:1px solid var(--line);margin:20px 0;">
+
+              <h4 style="margin:0 0 10px;font-size:14px;">Dietary Preferences & Allergy Separation</h4>
+              <div class="input-row">
+                <label>Dietary Preference
+                  <select name="dietary_preference" id="setup-diet">
+                    <option value="vegetarian" selected>Vegetarian</option>
+                    <option value="non-vegetarian">Non-vegetarian</option>
+                    <option value="vegan">Vegan (Strictly plant-based)</option>
+                    <option value="eggetarian">Eggetarian</option>
+                    <option value="pescatarian">Pescatarian</option>
+                    <option value="other">Other</option>
+                  </select>
+                </label>
+                <label><strong style="color:#ca5a50;">Food Allergies</strong> <small style="color:var(--muted);">(Strictly separated from preferences)</small>
+                  <input type="text" name="food_allergies" placeholder="e.g. Peanuts, Shellfish, Tree nuts (or 'None')">
+                </label>
+              </div>
+              <div class="input-row">
+                <label>Food Intolerances
+                  <input type="text" name="food_intolerances" placeholder="e.g. Lactose, Fructose">
+                </label>
+                <label>Dietary Restrictions & Avoidances
+                  <input type="text" name="dietary_restrictions" placeholder="e.g. Gluten-free, Low sodium">
+                </label>
+              </div>
+            </div>
+
+            <!-- Step 6: Consent and Privacy Notice -->
+            <div class="wizard-pane" id="wizard-pane-6">
+              <h3 style="margin-top:0;">Section F: Informed Consent & Data Privacy</h3>
+              
+              <div class="privacy-banner">
+                <h4>🛡 Athlete Privacy & Confidential Health Data Notice</h4>
+                <p>AthleteFit operates with local data protection safeguards designed in accordance with applicable Indian Digital Personal Data Protection (DPDP) principles:</p>
+                <ul style="font-size:11px;color:#49564e;margin:0;padding-left:18px;line-height:1.7;">
+                  <li><strong>Purpose:</strong> Health information is collected solely to calculate physiological readiness, nutrition macros, hydration replenishment, and safety recovery rules.</li>
+                  <li><strong>Local & Confidential:</strong> Your data is stored locally in your database instance and is never sold, transmitted to third-party ad networks, or used to train public AI models.</li>
+                  <li><strong>Access & Control:</strong> You can review, update, or edit any section of your health profile at any time from your Health Profile page.</li>
+                  <li><strong>Consent Withdrawal:</strong> You may withdraw consent for optional health data processing whenever you choose without affecting basic app access.</li>
+                </ul>
+              </div>
+
+              <div style="display:grid;gap:12px;margin:20px 0;">
+                <label class="checkbox-label" style="background:#fff;border:1px solid #dfe5df;padding:12px 14px;border-radius:8px;">
+                  <input type="checkbox" name="consent_health_data" id="consent-health" checked required>
+                  <span><strong>Explicit Health Data Consent:</strong> I explicitly consent to the collection and processing of my health, biometric, injury, and dietary baseline data for fitness coaching and safety monitoring.</span>
+                </label>
+                <label class="checkbox-label" style="background:#fff;border:1px solid #dfe5df;padding:12px 14px;border-radius:8px;">
+                  <input type="checkbox" name="consent_fitness_tracking" id="consent-tracking" checked required>
+                  <span><strong>Performance Analytics Consent:</strong> I consent to the recording of running activities, heart rate, and training load calculations.</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="wizard-nav">
+              <button type="button" class="outline-btn" id="wizard-prev-btn" style="display:none;">← Previous Step</button>
+              <div style="margin-left:auto;display:flex;gap:10px;">
+                <button type="button" class="outline-btn" id="wizard-skip-optional-btn" style="display:none;">Skip Optional Fields</button>
+                <button type="button" class="primary-btn" id="wizard-next-btn">Next Section →</button>
+                <button type="submit" class="primary-btn" id="wizard-submit-btn" style="display:none;">Save Health Profile & Enter Dashboard ✓</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- 11. HEALTH PROFILE VIEW & SECTION-BY-SECTION EDIT PAGE -->
+      <section id="profile" class="page">
+        <div class="page-intro" style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;">
+          <div>
+            <p class="eyebrow accent">ATHLETE CONFIDENTIAL DOSSIER</p>
+            <h2 id="profile-heading-name">Athlete Health Profile</h2>
+            <p>Your comprehensive health baseline, body composition, medical safeguards, and nutrition preferences.</p>
+          </div>
+          <div style="display:flex;gap:10px;">
+            <button class="outline-btn" id="btn-reopen-setup">Launch Full Setup Wizard ⟳</button>
+            <button class="outline-btn" id="btn-withdraw-consent" style="color:#ca5a50;border-color:#f5d0cc;">Withdraw Health Consent</button>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;">
+          <!-- Card 1: Basic Athlete Information -->
+          <article class="profile-section-card">
+            <div class="profile-section-header">
+              <h3><span>👤</span> Basic Athlete Information</h3>
+              <button class="sm-btn" data-edit-section="basic">Edit ✎</button>
+            </div>
+            <div class="profile-fields-grid" id="profile-display-basic">
+              <!-- Dynamically populated -->
+            </div>
+          </article>
+
+          <!-- Card 2: Body Composition & Computed Estimates -->
+          <article class="profile-section-card">
+            <div class="profile-section-header">
+              <h3><span>⚖</span> Body Composition & Estimates</h3>
+              <button class="sm-btn" data-edit-section="body-composition">Edit ✎</button>
+            </div>
+            <div class="profile-fields-grid" id="profile-display-body">
+              <!-- Dynamically populated -->
+            </div>
+          </article>
+
+          <!-- Card 3: Medical and Health Information -->
+          <article class="profile-section-card">
+            <div class="profile-section-header">
+              <h3><span>🏥</span> Medical & Exercise Restrictions</h3>
+              <button class="sm-btn" data-edit-section="medical">Edit ✎</button>
+            </div>
+            <div class="profile-fields-grid" id="profile-display-medical">
+              <!-- Dynamically populated -->
+            </div>
+          </article>
+
+          <!-- Card 4: Sleep and Recovery Baseline -->
+          <article class="profile-section-card">
+            <div class="profile-section-header">
+              <h3><span>☼</span> Sleep & Recovery Baseline</h3>
+              <button class="sm-btn" data-edit-section="sleep-baseline">Edit ✎</button>
+            </div>
+            <div class="profile-fields-grid" id="profile-display-sleep">
+              <!-- Dynamically populated -->
+            </div>
+          </article>
+
+          <!-- Card 5: Fitness Goals -->
+          <article class="profile-section-card">
+            <div class="profile-section-header">
+              <h3><span>✦</span> Fitness Goals</h3>
+              <button class="sm-btn" data-edit-section="goals">Edit ✎</button>
+            </div>
+            <div class="profile-fields-grid" id="profile-display-goals">
+              <!-- Dynamically populated -->
+            </div>
+          </article>
+
+          <!-- Card 6: Dietary Preferences & Allergies -->
+          <article class="profile-section-card">
+            <div class="profile-section-header">
+              <h3><span>◒</span> Dietary Preferences & Allergies</h3>
+              <button class="sm-btn" data-edit-section="dietary">Edit ✎</button>
+            </div>
+            <div class="profile-fields-grid" id="profile-display-dietary">
+              <!-- Dynamically populated -->
+            </div>
+          </article>
+
+          <!-- Card 7: Privacy & Consent Log -->
+          <article class="profile-section-card" style="grid-column:1 / -1;">
+            <div class="profile-section-header">
+              <h3><span>🛡</span> Consent & Privacy Record (DPDP Compliant)</h3>
+            </div>
+            <div id="profile-display-consents">
+              <!-- Dynamically populated table -->
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Edit Section Modal -->
+      <div id="modal-edit-section" class="modal-overlay" style="display:none;">
+        <div class="modal-box panel" style="max-width:580px;">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow accent" id="modal-edit-eyebrow">UPDATE HEALTH SECTION</p>
+              <h3 id="modal-edit-title">Edit Section</h3>
+            </div>
+            <button class="modal-close-btn" id="modal-edit-close">✕</button>
+          </div>
+          <form id="form-edit-section" class="compact-form">
+            <input type="hidden" name="sectionKey" id="modal-edit-section-key">
+            <div id="modal-edit-dynamic-inputs"></div>
+            <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px;">
+              <button type="button" class="outline-btn" id="modal-edit-cancel">Cancel</button>
+              <button type="submit" class="primary-btn">Save Changes to Database ✓</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal: Complete Event -->
+  <div id="modal-complete" class="modal-overlay" style="display:none;">
+    <div class="modal-box panel">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow accent" id="modal-complete-eyebrow">MARK EVENT COMPLETE</p>
+          <h3 id="modal-complete-title">Record Actual Results</h3>
+        </div>
+        <button class="modal-close-btn" id="modal-complete-close">✕</button>
+      </div>
+      <form id="form-complete-event" class="compact-form">
+        <input type="hidden" name="eventId" id="complete-event-id">
+        <input type="hidden" name="eventType" id="complete-event-type">
+        <div id="modal-complete-dynamic-fields"></div>
+        <label>Actual notes / comments (optional)
+          <textarea name="notes" rows="2" placeholder="e.g. felt strong, finished all servings, drank full bottle..."></textarea>
+        </label>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;">
+          <button type="button" class="outline-btn" id="modal-complete-cancel">Cancel</button>
+          <button type="submit" class="primary-btn">Save & Complete Event →</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Reschedule Event -->
+  <div id="modal-reschedule" class="modal-overlay" style="display:none;">
+    <div class="modal-box panel">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow accent">RESCHEDULE ACTIVITY</p>
+          <h3 id="modal-reschedule-title">Change Event Timing</h3>
+        </div>
+        <button class="modal-close-btn" id="modal-reschedule-close">✕</button>
+      </div>
+      <form id="form-reschedule-event" class="compact-form">
+        <input type="hidden" name="eventId" id="reschedule-event-id">
+        <div class="input-row">
+          <label>Start time (HH:MM)
+            <input type="time" name="startTime" id="reschedule-start-time" required>
+          </label>
+          <label>End time (HH:MM)
+            <input type="time" name="endTime" id="reschedule-end-time" required>
+          </label>
+        </div>
+        <label>Reason for reschedule
+          <input type="text" name="notes" placeholder="e.g. meeting delay, weather adjustment...">
+        </label>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;">
+          <button type="button" class="outline-btn" id="modal-reschedule-cancel">Cancel</button>
+          <button type="submit" class="primary-btn">Update Schedule →</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Nutrition Details -->
+  <div id="modal-nutrition" class="modal-overlay" style="display:none;">
+    <div class="modal-box panel" style="max-width:650px;">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow accent">MICRONUTRIENT & INGREDIENT BREAKDOWN</p>
+          <h3 id="modal-nutrition-title">Meal Nutrition Profile</h3>
+        </div>
+        <button class="modal-close-btn" id="modal-nutrition-close">✕</button>
+      </div>
+      <div id="modal-nutrition-content"></div>
+      <div style="display:flex;justify-content:flex-end;margin-top:16px;">
+        <button type="button" class="outline-btn" id="modal-nutrition-dismiss">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
+

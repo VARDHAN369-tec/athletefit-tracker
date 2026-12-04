@@ -3,5 +3,6 @@ builder = "DOCKERFILE"
 dockerfilePath = "Dockerfile"
 
 [deploy]
+startCommand = "python start.py"
 healthcheckPath = "/health"
 restartPolicyType = "ON_FAILURE"

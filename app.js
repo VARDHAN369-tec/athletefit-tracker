@@ -5,7 +5,9 @@
  * Strictly No AI. Deterministic calculations & rule-based engine.
  */
 
-const API = 'http://localhost:8000';
+const API = window.location.port === '4173'
+  ? 'http://localhost:8000'
+  : window.location.origin;
 let token = null;
 let currentAthlete = null;
 let foodsList = [];
